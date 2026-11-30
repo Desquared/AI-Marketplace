@@ -17,10 +17,10 @@ Every inventory comes from the live connector at the moment you need it:
 | Tenants you may act on, and your permissions in each | `list_tenants` |
 | Queryable entity types and their root operations | `list-entities` |
 | A type's fields, enums, and filter shape | `describe-entity` |
-| Which types accept writes, and the payload for each | `describe_write` |
+| Which operations can be called, and their permission and payload | `list-api-reference`, then `get-api-operation` |
 | Which event types can be dry-run, and their body | `describe-preview` |
 
-Never state an entity type, a write allow-list, a tenant, or a permission from memory. The connector is under active development: anything baked into a skill starts rotting the day it lands. **A skill that asks is better than a skill that confidently reports a stale list.**
+Never state an entity type, a callable operation, a payload, a tenant, or a permission from memory. The connector is under active development: anything baked into a skill starts rotting the day it lands. **A skill that asks is better than a skill that confidently reports a stale list.**
 
 ## 1. Environment model
 
@@ -113,16 +113,16 @@ Before presenting it:
 
 ## 7. Write guard — stage only
 
-Before any `create_entity`, `update_entity`, or `delete_entity`:
+Writes go through two generic executors, `call-api-write` and `call-api-delete`, which call any public gateway operation that `McpOperationPolicy` allows. Before any call to either:
 
-1. **Call `describe_write(type, operation)` first.** Never guess a payload, and never adapt one from a different type.
+1. **Find the operation with `list-api-reference`**, then **read its permission and payload with `get-api-operation`.** Never guess a payload, and never adapt one from a different operation.
 2. **Echo the intent for human approval** — the connector, the tenant name *and* id, the entity type, the operation, and every field being set or changed.
-3. `update_entity` sends **only the fields that change**. It is a partial patch, not a replacement.
-4. `delete_entity` requires explicit human confirmation **and** `confirm: true`. It fails closed without the flag — do not treat that failure as a bug.
+3. **Create** with `call-api-write` and `POST`. **Update** with `call-api-write` and `PATCH`, sending **only the fields that change** — a partial patch, not a replacement. Prefer `PATCH`: `PUT` is refused wherever a `PATCH` exists.
+4. **Delete** with `call-api-delete`, which requires explicit human confirmation **and** `confirm: true`. It fails closed without the flag — do not treat that failure as a bug.
 5. **Read the entity back** with `get-entity` afterwards and link it.
-6. **On production, do not attempt it.** The tools do not exist. Say so and offer stage.
+6. **On production, do not attempt it.** The write tools do not exist there. Say so and offer stage.
 
-A type outside the allow-list fails closed with no gateway call at all. Read the allow-list from `describe_write` rather than assuming it.
+What can be written is limited by `McpOperationPolicy` and by the caller's own permissions. The policy refuses users, roles, credentials, connections, authentication, tenant administration, four-eyes approvals and exports, and `list-api-reference` shows a refused operation as not callable. Read what is callable from `list-api-reference` rather than assuming it.
 
 Writes ride the caller's bearer token, so the gateway enforces permissions, validation, lifecycle and audit exactly as the admin panel does. This skill adds no second layer and should not imply one — its job is to make the change legible before it happens.
 
@@ -148,7 +148,7 @@ Tool-specific traps that produce confidently wrong answers if ignored:
 | `list_tenants` returns empty | No tenant grants on this environment, or the wrong account is signed in. Do **not** silently fall back to the other connector. |
 | `Unauthorized` mid-session | The sign-in expired or was revoked. Ask the user to re-authenticate the connector. Report the error verbatim. |
 | Empty query result | Apply the empty-result rule (§4) and state which of the two it was. |
-| `describe_write` rejects a type | It is not on the allow-list; the call fails closed with no gateway request. Say so, and name what is allowed from `describe_write`. |
+| `list-api-reference` shows an operation as not callable, or a write is refused | `McpOperationPolicy` refuses it, or the caller lacks the permission `get-api-operation` names. Say which, and do not look for another route to the same change. |
 | `get_url` errors | The type has no admin-panel page. Report the entity without a link. |
 | User-guide tool unavailable | Those tools exist on the stage connector only. |
 | Any other MCP error | Report it verbatim. Never retry silently, and never paper over it with a guess. |

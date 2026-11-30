@@ -33,6 +33,6 @@
   <rect class="stage" x="468" y="204" width="388" height="128" rx="10"/>
   <text class="h" x="488" y="236">wave-cxm-stage · stage</text>
   <text class="m" x="488" y="260">https://stage.api.wavecxm.com/mcp</text>
-  <text class="t" x="488" y="288">Read and write (allow-listed), plus user guide.</text>
+  <text class="t" x="488" y="288">Read and write (policy-limited), plus user guide.</text>
   <text class="t" x="488" y="312">Ships with the plugin only.</text>
 </svg>

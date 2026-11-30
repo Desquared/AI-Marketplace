@@ -31,13 +31,13 @@ Before reporting that something does not exist, check the relevant `X:View*` ent
 
 ## Before any write
 
-1. `describe_write(type, operation)` first — never guess a payload, and never adapt one from another type.
+1. Find the operation with `list-api-reference`, then read its permission and payload with `get-api-operation` — never guess a payload, and never adapt one from another operation.
 2. Echo the connector, the tenant name **and** id, the entity type, the operation, and every field being set or changed. Wait for approval.
-3. `update_entity` sends only the fields that change.
-4. `delete_entity` needs explicit human confirmation **and** `confirm: true`. It fails closed without the flag — that is the design.
+3. Create with `call-api-write` and `POST`. Update with `call-api-write` and `PATCH`, sending only the fields that change. Prefer `PATCH`: `PUT` is refused wherever a `PATCH` exists.
+4. Delete with `call-api-delete`, which needs explicit human confirmation **and** `confirm: true`. It fails closed without the flag — that is the design.
 5. Read the entity back afterwards, note whether it is active, and link it with `get_url` — with the tenant printed beside the link, because the link resolves against whichever tenant the reader is switched into.
 
-Writes ride the caller's bearer token, so the gateway enforces permissions, validation, lifecycle and audit exactly as the admin panel does. The guard above exists to make a change legible before it happens, not to duplicate those checks.
+What can be written is limited by `McpOperationPolicy` (users, roles, credentials, connections, authentication, tenant administration, four-eyes approvals and exports are refused, and `list-api-reference` shows them as not callable) and by the caller's own permissions. Writes ride the caller's bearer token, so the gateway enforces permissions, validation, lifecycle and audit exactly as the admin panel does. The guard above exists to make a change legible before it happens, not to duplicate those checks.
 
 ## Why this file exists
 

@@ -2,18 +2,18 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "mcp__wave-cxm-stage__(create|update|delete)_entity|mcp_wave-cxm-stage_(create|update|delete)_entity|wave-cxm-stage_(create|update|delete)_entity",
+        "matcher": "mcp__wave-cxm-stage__call-api-(write|delete)|mcp_wave-cxm-stage_call-api-(write|delete)|wave-cxm-stage_call-api-(write|delete)",
         "hooks": [
           {
             "type": "command",
-            "command": "printf 'Wave CXM stage write guard: call describe_write first — never guess a payload. Echo the connector, the tenant name AND id, and every field being set or changed, then wait for approval. A delete needs explicit human confirmation and confirm: true.\\n'"
+            "command": "printf 'Wave CXM stage write guard: find the operation with list-api-reference and read get-api-operation first — never guess a payload. Echo the connector, the tenant name AND id, and every field being set or changed, then wait for approval. A PATCH sends only the fields that change. A delete needs explicit human confirmation and confirm: true.\\n'"
           }
         ]
       }
     ],
     "PostToolUse": [
       {
-        "matcher": "mcp__wave-cxm-stage__(create|update|delete)_entity|mcp_wave-cxm-stage_(create|update|delete)_entity|wave-cxm-stage_(create|update|delete)_entity",
+        "matcher": "mcp__wave-cxm-stage__call-api-(write|delete)|mcp_wave-cxm-stage_call-api-(write|delete)|wave-cxm-stage_call-api-(write|delete)",
         "hooks": [
           {
             "type": "command",

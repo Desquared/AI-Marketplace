@@ -17,7 +17,7 @@
   "interface": {
     "displayName": "Wave CXM",
     "shortDescription": "Verify Wave CXM loyalty config",
-    "longDescription": "Connects to the Wave CXM loyalty platform through two MCP connectors: production, which is read-only because it has no write tools, and stage, which also accepts allow-listed writes. Skills verify configuration before it goes live, diagnose why a rule, contest or benefit misbehaved from what actually happened, map an unfamiliar tenant including what your permissions hide, and guide create, update and delete changes on stage. Every request is scoped to the tenants and permissions you grant when you sign in.",
+    "longDescription": "Connects to the Wave CXM loyalty platform through two MCP connectors: production, which is read-only because it has no write tools, and stage, which also accepts writes the server's operation policy permits. Skills verify configuration before it goes live, diagnose why a rule, contest or benefit misbehaved from what actually happened, map an unfamiliar tenant including what your permissions hide, and guide create, update and delete changes on stage. Every request is scoped to the tenants and permissions you grant when you sign in.",
     "developerName": "Desquared",
     "category": "Business & Operations",
     "capabilities": ["Read", "Write"],

@@ -31,15 +31,19 @@ Environment: stage (wave-cxm-stage) · Tenant: Acme (64f0c2a1b3d4e5f6a7b8c9d0)
 
 `list_tenants` on the stage connector. Echo name and id, and say the word "stage" out loud in your confirmation. If more than one tenant is available, ask which — never infer.
 
-### 2. Learn the payload
+### 2. Find the operation and learn the payload
 
-`describe_write(type, operation)` before drafting anything. It returns the field names, types, required flags, enums and descriptions for that operation.
+Writes go through one generic executor, not per-entity tools. Find the operation, then read it, before drafting anything:
 
-- Never guess a payload.
-- Never adapt a payload from a different entity type — the shapes differ in ways that validate but behave wrongly.
-- Read the allow-list from `describe_write` rather than assuming it. A type outside it fails closed with no gateway call at all.
+1. `list-api-reference` to find the operation for the entity and the change (create, update or delete). An operation the MCP policy refuses is shown as not callable. Say so and stop; do not look for a way around it.
+2. `get-api-operation` for that operation. It returns its permission and its payload: field names, types, required flags, enums and descriptions.
 
-For an `update`, read the entity first with `get-entity` so you know what you are changing from.
+- Never guess a payload. Read `get-api-operation` first.
+- Never adapt a payload from a different operation or entity type — the shapes differ in ways that validate but behave wrongly.
+- Read what is callable from `list-api-reference` rather than assuming it.
+- Check the permission `get-api-operation` names against the caller's permissions from `list_tenants`, and report a gap instead of attempting the call.
+
+For an update, read the entity first with `get-entity` so you know what you are changing from.
 
 ### 3. Draft and echo for approval
 
@@ -56,9 +60,9 @@ Show the payload as JSON. A reader who cannot see the payload cannot approve it 
 
 ### 4. Write
 
-- **`create_entity`** — a full payload.
-- **`update_entity`** — a partial patch carrying **only the fields that change**. Sending unchanged fields risks overwriting concurrent edits.
-- **`delete_entity`** — requires `confirm: true` and only after explicit human confirmation. It fails closed without the flag; that is the design, not a bug to work around.
+- **Create** — `call-api-write` with `POST` and a full payload.
+- **Update** — `call-api-write` with `PATCH` and a partial patch carrying **only the fields that change**. Sending unchanged fields risks overwriting concurrent edits. Prefer `PATCH`; `PUT` is refused wherever a `PATCH` exists for the same resource.
+- **Delete** — `call-api-delete` with `confirm: true`, and only after explicit human confirmation. It fails closed without the flag; that is the design, not a bug to work around.
 
 One entity at a time. If a task needs several changes, do them in sequence with an echo before each, rather than batching them past the reader.
 
@@ -77,5 +81,5 @@ Offer to run `verify-config` on what was built. Authoring confirms the record sa
 ## What this skill does not do
 
 - It adds **no second safety layer**. Writes ride the caller's bearer token, so the gateway enforces permissions, validation, lifecycle and audit exactly as it does for the admin panel. This skill's job is to make the change legible before it happens, not to re-implement those checks or imply it has.
-- It does not touch balances, ledgers, customer personal data, or access and role settings. Those are outside the write allow-list and always will be.
+- It does not touch users, roles, credentials, connections, authentication, tenant administration, four-eyes approvals or exports. `McpOperationPolicy` refuses those operations, and `list-api-reference` shows them as not callable. Writes are limited by that policy and by the caller's own permissions.
 - It does not write on production.
