@@ -41,7 +41,7 @@ You never create, paste or store an API key.
 | Connector | Environment | Endpoint | Can do |
 |:----------|:------------|:---------|:-------|
 | `wave-cxm` | production | `https://api.wavecxm.com/mcp` | Read only. The write tools **do not exist** on this connector. |
-| `wave-cxm-stage` | stage | `https://stage.api.wavecxm.com/mcp` | Read and write (allow-listed types), plus the product user guide. |
+| `wave-cxm-stage` | stage | `https://stage.api.wavecxm.com/mcp` | Read and write (limited by the server's operation policy and your permissions), plus the product user guide. |
 
 **Production cannot be written to.** Not by policy: the tools are absent. Nothing you or the assistant does through this plugin changes production configuration.
 
@@ -80,7 +80,7 @@ Replace `Acme` with a tenant from the previous answer.
 
 - **Network:** HTTPS requests to `api.wavecxm.com` and `stage.api.wavecxm.com` only, through the MCP streamable HTTP transport (POST), and the Wave CXM sign-in pages your browser opens.
 - **Data sent:** the tool calls your assistant makes (tenant, entity type, filters, and for stage writes the fields being set) with your OAuth access token.
-- **Hooks:** two non-blocking reminders on the stage write tools. Each prints a line of text and runs no other program.
+- **Hooks:** two non-blocking reminders on the stage write tools (`call-api-write`, `call-api-delete`). Each prints a line of text and runs no other program.
 - **Skills and rules:** plain instructions to the assistant, with no code and no credentials.
 - **Nothing else:** no telemetry, no local files written, no environment variables read.
 

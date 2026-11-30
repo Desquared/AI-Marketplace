@@ -11,7 +11,7 @@ Plugin-specific notes. For marketplace wiring, the ambient-rules channel, the pu
 | `skills/diagnose-issue/` | Retrospective, evidence-led diagnosis. |
 | `skills/tenant-map/` | Tenant orientation and permission-gap reporting. |
 | `skills/author-config/` | Guided create/update/delete, stage only. |
-| `hooks/hooks.json` | Targeted write guard on the three stage write tools. |
+| `hooks/hooks.json` | Targeted write guard on the two stage executor tools, `call-api-write` and `call-api-delete`. |
 | `com.github.copilot/hooks/hooks.json` | Byte-identical copy of `hooks/hooks.json`. Copilot CLI reads an Agent Plugins plugin's hooks only from here. |
 | `rules/` | Ambient channel for editors that cannot install plugins. |
 | `.mcp.json` | The two connectors (Claude Code, Codex and Cursor dialect). |
@@ -27,21 +27,21 @@ Plugin-specific notes. For marketplace wiring, the ambient-rules channel, the pu
 
 ## The runtime-derivation rule
 
-**Never hardcode an inventory into a skill.** Entity types come from `list-entities`, the write allow-list from `describe_write`, tenants and permissions from `list_tenants`, event bodies from `describe-preview` — always against the live connector.
+**Never hardcode an inventory into a skill.** Entity types come from `list-entities`, callable operations and their permission and payload from `list-api-reference` and `get-api-operation`, tenants and permissions from `list_tenants`, event bodies from `describe-preview` — always against the live connector.
 
-This is not style. The connector is under active development: the write allow-list grew from 4 types to 19 between the roadmap being written and the tools shipping, and several capabilities shipped while the published product catalogue still listed them as planned. Anything baked into a skill starts rotting the day it lands, and a skill that confidently reports a stale list is worse than one that asks.
+This is not style. The connector is under active development: the set of writable types grew several times between the roadmap being written and the tools shipping, and several capabilities shipped while the published product catalogue still listed them as planned. Anything baked into a skill starts rotting the day it lands, and a skill that confidently reports a stale list is worse than one that asks.
 
 ## The hook matcher
 
-The matcher is a tolerant three-way alternation on purpose:
+The matcher is a tolerant three-way alternation on purpose, over the two executor tools:
 
 ```
-mcp__wave-cxm-stage__(create|update|delete)_entity|mcp_wave-cxm-stage_(create|update|delete)_entity|wave-cxm-stage_(create|update|delete)_entity
+mcp__wave-cxm-stage__call-api-(write|delete)|mcp_wave-cxm-stage_call-api-(write|delete)|wave-cxm-stage_call-api-(write|delete)
 ```
 
 Live tool names use double underscores, but some runtimes normalise MCP tool names to a single-underscore form or drop the `mcp` prefix — so rather than gamble on one runtime's normalisation, all three shapes match. Over-matching is harmless because both hooks are non-blocking reminders that print text.
 
-Both hooks are **non-blocking by design**. The gateway already enforces permissions, validation, lifecycle and audit; `delete_entity` already fails closed without `confirm: true`; and wrong-environment writes are structurally impossible since production exposes no write tools. A blocking hook would duplicate all of that and could only contribute false denials. The hook exists so the guard is present when the MCP is called raw with no skill loaded.
+Both hooks are **non-blocking by design**. The gateway already enforces permissions, validation, lifecycle and audit; `call-api-delete` already fails closed without `confirm: true`, and `McpOperationPolicy` already refuses the operations that must never be written; and wrong-environment writes are structurally impossible since production exposes no write tools. A blocking hook would duplicate all of that and could only contribute false denials. The hook exists so the guard is present when the MCP is called raw with no skill loaded.
 
 ## Versions
 

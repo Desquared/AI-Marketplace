@@ -31,9 +31,10 @@ two warnings: the privacy and terms URLs are placeholders.
 
 ## Reviewer notes
 
-- Production has no write tools; stage writes are allow-listed by the server
-  and `delete_entity` fails without `confirm: true`.
-- The two hooks are non-blocking `printf` reminders on the three stage write
+- Production has no write tools; stage writes are limited by the server's
+  operation policy and the caller's permissions, and `call-api-delete` fails
+  without `confirm: true`.
+- The two hooks are non-blocking `printf` reminders on the two stage write
   tools. They run no script file.
 - Sign-in is OAuth discovered from the server's 401 challenge. A reviewer
   account is available on request.

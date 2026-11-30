@@ -50,7 +50,7 @@ Use these everywhere unless a channel file says otherwise.
 > admin panel. There is no API key to create or store, and consent is
 > revocable at any time from Authorized apps in Wave CXM.
 
-The plugin form adds a stage connector that also accepts allow-listed writes,
+The plugin form adds a stage connector that also accepts the writes the server's operation policy permits,
 skills for verification, diagnosis, tenant mapping and guided authoring, and a
 reminder hook on stage writes. Add this paragraph for plugin channels:
 
